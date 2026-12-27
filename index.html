@@ -3,64 +3,53 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Restaurant Simulator 3D</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;font-family:Arial;background:#15191c;color:white}
+body{margin:0;overflow:hidden;background:#15191c;color:white;font-family:Arial}
 canvas{display:block}
-#hud{position:fixed;top:15px;left:15px;display:flex;gap:10px;flex-wrap:wrap;z-index:2}
-.stat{background:#15191de8;padding:12px 18px;border-radius:12px;border:1px solid #ffffff30}
-#task{position:fixed;top:90px;left:15px;background:#15191de8;padding:15px;border-radius:12px;z-index:2;max-width:260px}
-#help{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#15191de8;padding:12px 20px;border-radius:12px;text-align:center;z-index:2;white-space:nowrap}
-#prompt{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#171b20eF;padding:14px 22px;border-radius:12px;display:none;z-index:3;text-align:center}
-#screen{position:fixed;inset:0;background:linear-gradient(#101820d9,#101820f5);display:flex;align-items:center;justify-content:center;z-index:10;text-align:center}
-.panel{background:#202830;padding:35px;border-radius:20px;width:min(90%,460px);border:1px solid #ffffff30}
-h1{font-size:34px;margin:0 0 12px}
-button{background:#e99b39;color:#171717;border:0;padding:14px 25px;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
-button:hover{background:#ffc36a}
-#message{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);background:#17241d;padding:15px 24px;border-radius:12px;display:none;z-index:5;text-align:center}
-#crosshair{position:fixed;top:50%;left:50%;width:7px;height:7px;background:white;border-radius:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
-#mobile{display:none;position:fixed;bottom:90px;left:15px;z-index:4;gap:5px}
-#mobile button{padding:13px;background:#ffffffbb}
-@media(max-width:700px){#mobile{display:grid;grid-template-columns:repeat(3,48px)}#help{font-size:11px;white-space:normal;width:90%}}
+#hud{position:fixed;top:12px;left:12px;display:flex;gap:8px;z-index:3;flex-wrap:wrap}
+.stat,#task{background:#171c20ed;padding:12px;border:1px solid #ffffff30;border-radius:12px}
+#task{position:fixed;top:75px;left:12px;z-index:3;width:245px}
+#help{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#171c20ed;padding:12px;border-radius:12px;z-index:3;text-align:center}
+#crosshair{position:fixed;top:50%;left:50%;width:7px;height:7px;border-radius:50%;background:white;z-index:2}
+#prompt,#message{position:fixed;top:55%;left:50%;transform:translate(-50%,-50%);background:#17241eee;padding:15px 22px;border-radius:12px;display:none;z-index:5}
+#screen{position:fixed;inset:0;background:#101820ed;display:flex;align-items:center;justify-content:center;z-index:10;text-align:center}
+.panel{background:#202830;padding:35px;border-radius:20px;width:min(90%,450px)}
+button{padding:14px 24px;border:0;border-radius:10px;background:#efa744;font-weight:bold;font-size:17px;cursor:pointer}
+#mobile{position:fixed;bottom:75px;left:12px;z-index:4;display:none;grid-template-columns:repeat(3,48px);gap:5px}
+#mobile button{padding:10px}
+@media(max-width:700px){#mobile{display:grid}#help{font-size:11px;width:90%}}
 </style>
 </head>
 <body>
-
 <div id="hud">
- <div class="stat">💰 Money: $<span id="money">100</span></div>
- <div class="stat">⭐ Level: <span id="level">1</span></div>
- <div class="stat">🍔 Served: <span id="served">0</span></div>
+ <div class="stat">💰 $<span id="money">100</span></div>
+ <div class="stat">⭐ Level <span id="level">1</span></div>
+ <div class="stat">🍔 Served <span id="served">0</span></div>
 </div>
-
 <div id="task">
- <b>📋 YOUR TASKS</b>
+ <b>📋 RESTAURANT TASKS</b>
  <p id="objective">Welcome! Start your restaurant.</p>
  <small id="order">No active order</small>
 </div>
-
 <div id="crosshair"></div>
 <div id="prompt">Press E to interact</div>
 <div id="message"></div>
-
-<div id="help">
- WASD: Move | Mouse: Look | E: Interact | ESC: Pause
-</div>
-
+<div id="help">WASD: Move | Mouse: Look | E: Interact | ESC: Pause</div>
 <div id="mobile">
  <button onclick="moveMobile('forward')">⬆️</button>
  <button onclick="moveMobile('left')">⬅️</button>
  <button onclick="moveMobile('back')">⬇️</button>
  <button onclick="moveMobile('right')">➡️</button>
 </div>
-
 <div id="screen">
  <div class="panel">
   <h1>🍔 Restaurant Simulator 3D</h1>
-  <p>Welcome to your new restaurant!</p>
-  <p>Cook delicious food, serve customers and become a restaurant tycoon.</p>
-  <p>🎮 WASD to move<br>🖱️ Mouse to look around<br>⌨️ E to interact</p>
+  <p>Welcome to your restaurant!</p>
+  <p>Cook burgers, serve customers and become a restaurant tycoon.</p>
+  <p>WASD to move · Mouse to look · E to interact</p>
   <button id="start">START GAME</button>
  </div>
 </div>
@@ -68,14 +57,14 @@ button:hover{background:#ffc36a}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bb6c7);
-scene.fog = new THREE.Fog(0x9bb6c7, 18, 45);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bb6c7);
+scene.fog=new THREE.Fog(0x9bb6c7,20,48);
 
-const camera = new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,100);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);
 camera.position.set(0,1.7,7);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
@@ -84,7 +73,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.2;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x5c5144,2));
+scene.add(new THREE.HemisphereLight(0xffffff,0x675849,2));
 
 const sun=new THREE.DirectionalLight(0xffffff,2.5);
 sun.position.set(-5,10,6);
@@ -92,205 +81,224 @@ sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 scene.add(sun);
 
-function mat(color,roughness=.8){
+function material(color,roughness=.8){
  return new THREE.MeshStandardMaterial({color,roughness});
 }
-const floorMat=mat(0x9c8973);
-const wallMat=mat(0xe9dfcd);
-const dark=mat(0x303a40);
-const wood=mat(0x754b2b);
-const steel=mat(0x9fa8ae,.35);
+const wood=material(0x754b2b);
+const steel=material(0x9fa8ae,.35);
 
-function box(name,x,y,z,w,h,d,material){
- const obj=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
- obj.position.set(x,y,z);
- obj.name=name;
- obj.castShadow=true;
- obj.receiveShadow=true;
- scene.add(obj);
- return obj;
+function box(x,y,z,w,h,d,m){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+ o.position.set(x,y,z);
+ o.castShadow=true;o.receiveShadow=true;
+ scene.add(o);return o;
 }
 
-// FLOOR
-box('Floor',0,-.15,0,20,.3,20,floorMat);
+box(0,-.15,0,20,.3,20,material(0x9c8973));
+box(0,3,-8,20,6,.3,material(0xe9dfcd));
+box(-10,3,0,.3,6,16,material(0xe9dfcd));
+box(10,3,0,.3,6,16,material(0xe9dfcd));
 
-// WALLS
-box('Back wall',0,3,-8,20,6,.3,wallMat);
-box('Left wall',-10,3,0,.3,6,16,wallMat);
-box('Right wall',10,3,0,.3,6,16,wallMat);
-
-// CEILING LIGHTS
-for(let x of [-6,-2,2,6]){
- const lamp=box('Ceiling light',x,5.8,-1,1.2,.12,1.2,mat(0xffe5a5));
- const light=new THREE.PointLight(0xffdba0,35,9);
- light.position.set(x,5.3,-1);
- scene.add(light);
+for(const x of [-6,-2,2,6]){
+ box(x,5.8,-1,1.2,.12,1.2,material(0xffe5a5));
+ const l=new THREE.PointLight(0xffdba0,35,9);
+ l.position.set(x,5.3,-1);scene.add(l);
 }
 
-// WINDOWS
-for(let x of [-7,0,7]){
- box('Window frame',x,3,-7.8,2.5,2.1,.15,mat(0x344b5a));
- box('Window glass',x,3,-7.68,2.25,1.85,.04,mat(0x8bc6e8,.2));
+for(const x of [-7,0,7]){
+ box(x,3,-7.8,2.5,2.1,.15,material(0x344b5a));
+ box(x,3,-7.68,2.25,1.85,.04,material(0x8bc6e8,.2));
 }
 
-// COUNTER
-box('Main counter',0,.65,-2,5,1.3,1,wood);
-box('Counter top',0,1.35,-2,5.2,.15,1.2,steel);
+box(0,.65,-2,5,1.3,1,wood);
+box(0,1.35,-2,5.2,.15,1.2,steel);
+box(-5,.65,-4,3,1.3,1.5,steel);
+box(-5,1.35,-4,2,.2,1.2,material(0x303030));
+box(-5,1.47,-4,1.7,.06,.9,material(0x4b2920));
+box(-8,.8,-4,1.3,1.6,1.2,material(0x303a40));
+box(-8,.8,-3.37,1,.8,.08,steel);
+box(4,.65,-4,2.5,1.3,1.3,wood);
+box(4,1.35,-4,2.7,.12,1.5,steel);
 
-// KITCHEN
-box('Kitchen table',-5,.65,-4,3,1.3,1.5,steel);
-box('Grill',-5,1.35,-4,2,.2,1.2,dark);
-box('Grill hot surface',-5,1.47,-4,1.7,.06,.9,mat(0x4b2920));
-
-// OVEN
-box('Oven',-8,.8,-4,1.3,1.6,1.2,dark);
-box('Oven door',-8,.8,-3.37,1,.8,.08,steel);
-
-// PICKUP COUNTER
-box('Pickup counter',4,.65,-4,2.5,1.3,1.3,wood);
-box('Pickup top',4,1.35,-4,2.7,.12,1.5,steel);
-
-// TABLES AND CHAIRS
-for(let z of [2,-5]){
- for(let x of [-6,6]){
-  if(z===-5 && x===6)continue;
-  box('Dining table',x,.8,z,2,.15,1.5,wood);
-  for(let dx of [-1.2,1.2]){
-   box('Chair',x+dx,.45,z, .7,.9,.7,mat(0x674b39));
-  }
+for(const z of [2,-5]){
+ for(const x of [-6,6]){
+  if(z===-5&&x===6)continue;
+  box(x,.8,z,2,.15,1.5,wood);
+  for(const dx of [-1.2,1.2])
+   box(x+dx,.45,z,.7,.9,.7,material(0x674b39));
  }
 }
 
-// DECORATION PLANTS
 function plant(x,z){
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,1),wood);
- trunk.position.set(x,.5,z);
- scene.add(trunk);
- const leaves=new THREE.Mesh(new THREE.SphereGeometry(.65,12,12),mat(0x286b43));
- leaves.position.set(x,1.3,z);
- leaves.castShadow=true;
- scene.add(leaves);
+ box(x,.5,z,.2,1,.2,wood);
+ const leaves=new THREE.Mesh(new THREE.SphereGeometry(.65,16,12),material(0x286b43));
+ leaves.position.set(x,1.3,z);scene.add(leaves);
 }
-plant(-8,5);
-plant(8,5);
+plant(-8,5);plant(8,5);
+box(0,4.6,-7.65,5,.9,.2,wood);
 
-// SIGN
-box('Restaurant sign',0,4.6,-7.65,5,.9,.2,wood);
+// REALISTIC-LOOKING HUMAN CHARACTER BUILDER
+const people=[];
 
-// CUSTOMERS
-function createCustomer(x,z,color){
- const group=new THREE.Group();
- const shirt=mat(color);
- const skin=mat(0xd8a47d);
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,.95,12),shirt);
- body.position.y=1;
- group.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),skin);
- head.position.y=1.7;
- group.add(head);
- const legs=mat(0x263247);
- for(let dx of [-.17,.17]){
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.17,.65,.2),legs);
-  leg.position.set(dx,.32,0);
-  group.add(leg);
+function makePerson(x,z,shirtColor,pantsColor,skinColor,hairColor,role){
+ const person=new THREE.Group();
+ const shirt=material(shirtColor);
+ const pants=material(pantsColor);
+ const skin=material(skinColor);
+ const hair=material(hairColor);
+ const shoes=material(0x292521);
+ const white=material(0xf4eee5);
+ const black=material(0x201c1a);
+
+ function sphere(parent,x,y,z,sx,sy,sz,m){
+  const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),m);
+  o.position.set(x,y,z);
+  o.scale.set(sx,sy,sz);
+  o.castShadow=true;parent.add(o);return o;
  }
- group.position.set(x,0,z);
- scene.add(group);
- return group;
-}
-const customer=createCustomer(2,1,0x416caa);
-const customer2=createCustomer(-6,2,0x9b4967);
-customer2.visible=false;
+ function limb(parent,a,b,r1,r2,m){
+  const start=new THREE.Vector3(...a);
+  const end=new THREE.Vector3(...b);
+  const diff=end.clone().sub(start);
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,diff.length(),16),m);
+  o.position.copy(start.add(end).multiplyScalar(.5));
+  o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),diff.normalize());
+  o.castShadow=true;parent.add(o);return o;
+ }
 
-// Player movement
-let yaw=0,pitch=0,playing=false;
+ // Legs and shoes
+ const leftLeg=new THREE.Group();
+ const rightLeg=new THREE.Group();
+ leftLeg.position.set(-.14,1,0);
+ rightLeg.position.set(.14,1,0);
+ person.add(leftLeg,rightLeg);
+
+ for(const [g,side] of [[leftLeg,-1],[rightLeg,1]]){
+  limb(g,[0,-.05,0],[0,-.48,0],.115,.095,pants);
+  sphere(g,0,-.5,0,.105,.12,.11,pants);
+  limb(g,[0,-.5,0],[0,-.91,0],.09,.075,pants);
+  sphere(g,0,-.91,.06,.13,.1,.2,shoes);
+ }
+
+ // Body with shoulders and waist
+ sphere(person,0,1.45,0,.31,.43,.19,shirt);
+ sphere(person,0,1.12,0,.23,.18,.16,pants);
+ sphere(person,0,1.78,0,.34,.15,.2,shirt);
+
+ // Neck
+ limb(person,[0,1.78,0],[0,1.94,0],.09,.09,skin);
+
+ // Head and jaw
+ sphere(person,0,2.12,0,.225,.29,.21,skin);
+ sphere(person,0,1.99,.015,.17,.14,.18,skin);
+
+ // Ears
+ for(const side of [-1,1])
+  sphere(person,side*.22,2.13,0,.055,.09,.065,skin);
+
+ // Hair cap and hairstyle
+ sphere(person,0,2.31,-.015,.23,.14,.22,hair);
+ sphere(person,0,2.22,-.17,.2,.16,.075,hair);
+ for(let i=0;i<5;i++)
+  sphere(person,(i-2)*.075,2.37,-.07,.07,.08,.09,hair);
+
+ // Face facing toward front (-Z)
+ for(const side of [-1,1]){
+  sphere(person,side*.083,2.16,-.192,.036,.04,.025,white);
+  sphere(person,side*.083,2.16,-.216,.017,.025,.012,black);
+  sphere(person,side*.083,2.22,-.202,.052,.018,.025,hair);
+ }
+ sphere(person,0,2.09,-.225,.045,.065,.045,skin);
+ sphere(person,0,2.015,-.19,.07,.018,.025,material(0x8b4945));
+
+ // Arms with articulated shoulder and forearm groups
+ const arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();
+  arm.position.set(side*.32,1.73,0);
+  person.add(arm);
+  limb(arm,[0,0,0],[side*.07,-.32,0],.105,.085,shirt);
+  sphere(arm,side*.07,-.32,0,.09,.09,.09,skin);
+  limb(arm,[side*.07,-.32,0],[side*.09,-.65,-.015],.075,.06,shirt);
+  sphere(arm,side*.09,-.72,-.015,.07,.09,.07,skin);
+  arms.push(arm);
+ }
+
+ // Optional waiter apron and name tag
+ if(role==='waiter'){
+  const apron=box(0,1.35,-.193,.3,.48,.035,material(0x292d31));
+  apron.parent.remove(apron);
+  person.add(apron);
+  sphere(person,.18,1.7,-.17,.035,.06,.025,material(0xe6b95f));
+ }
+
+ person.position.set(x,0,z);
+ scene.add(person);
+
+ const data={group:person,legs:[leftLeg,rightLeg],arms,phase:Math.random()*6,baseX:x,baseZ:z};
+ people.push(data);
+ return data;
+}
+
+const customer=makePerson(2,1,0x426da2,0x252e40,0xc68e68,0x35241b,'customer');
+const customer2=makePerson(-6,2,0x9b4967,0x252e40,0xe0b28b,0x39251b,'customer');
+customer2.group.visible=false;
+const waiter=makePerson(7,-3,0xeeeeec,0x242a32,0xb87955,0x241c17,'waiter');
+
+let playing=false,yaw=0,pitch=0;
 const keys={};
 let money=100,served=0,level=1;
-let orderState='none';
-let foodReady=false;
-let customerIndex=0;
+let orderState='none',foodReady=false;
 let messageTimer;
 
-const prompt=document.getElementById('prompt');
-const objective=document.getElementById('objective');
-const orderText=document.getElementById('order');
-
-function say(msg){
- const el=document.getElementById('message');
- el.textContent=msg;
- el.style.display='block';
+const $=id=>document.getElementById(id);
+function say(t){
+ $('message').textContent=t;
+ $('message').style.display='block';
  clearTimeout(messageTimer);
- messageTimer=setTimeout(()=>el.style.display='none',2200);
+ messageTimer=setTimeout(()=>$('message').style.display='none',2300);
 }
-
 function updateStats(){
- document.getElementById('money').textContent=money;
- document.getElementById('served').textContent=served;
- document.getElementById('level').textContent=level;
+ $('money').textContent=money;
+ $('served').textContent=served;
+ $('level').textContent=level;
 }
-
 function startOrder(){
- orderState='waiting';
- foodReady=false;
- orderText.textContent='🍔 Customer wants a burger!';
- objective.textContent='Take the order, then cook a burger.';
+ orderState='waiting';foodReady=false;
+ $('order').textContent='🍔 Customer wants a burger!';
+ $('objective').textContent='Take the order, then cook a burger.';
  say('A customer wants a burger!');
 }
-
 function interact(){
  if(!playing)return;
  const p=camera.position;
-
- // Grill
  if(Math.hypot(p.x+5,p.z+4)<2.5){
-  if(orderState==='waiting' && !foodReady){
-   foodReady=true;
-   orderState='cooked';
-   objective.textContent='Burger ready! Take it to the pickup counter.';
-   say('🔥 Burger cooked! Go to the pickup counter.');
-  }else if(foodReady){
-   say('Your burger is already cooked!');
-  }else{
-   say('No orders yet. Take a customer order!');
-  }
+  if(orderState==='waiting'){
+   foodReady=true;orderState='cooked';
+   $('objective').textContent='Burger ready! Go to the pickup counter.';
+   say('🔥 Burger cooked!');
+  }else say('No burger order to cook!');
   return;
  }
-
- // Customer
- if(Math.hypot(p.x-2,p.z-1)<2.7 && orderState==='none'){
-  startOrder();
-  return;
+ if(Math.hypot(p.x-2,p.z-1)<2.7&&orderState==='none'){
+  startOrder();return;
  }
-
- if(Math.hypot(p.x+6,p.z-2)<2.7 && orderState==='none' && customer2.visible){
-  startOrder();
-  return;
+ if(Math.hypot(p.x+6,p.z-2)<2.7&&orderState==='none'&&customer2.group.visible){
+  startOrder();return;
  }
-
- // Pickup
  if(Math.hypot(p.x-4,p.z+4)<2.5){
   if(foodReady){
-   money+=25;
-   served++;
-   foodReady=false;
-   orderState='none';
+   money+=25;served++;foodReady=false;orderState='none';
+   $('order').textContent='No active order';
+   $('objective').textContent='Great! Take the next customer order.';
+   if(served%3===0){level++;money+=20;say('⭐ LEVEL UP! Bonus $20!');}
+   else say('💰 You earned $25!');
    updateStats();
-   objective.textContent='Great job! Take the next customer order.';
-   orderText.textContent='No active order';
-   say('💰 Order delivered! You earned $25.');
-   if(served%3===0){
-    level++;
-    money+=20;
-    say('⭐ LEVEL UP! Bonus $20!');
-    updateStats();
-   }
-   if(served>=1)customer2.visible=true;
-  }else{
-   say('You need to cook the burger first!');
-  }
+   customer2.group.visible=true;
+  }else say('Cook the burger first!');
   return;
  }
- say('Nothing to interact with here.');
+ say('Move closer to a customer or station!');
 }
 
 document.addEventListener('keydown',e=>{
@@ -298,82 +306,74 @@ document.addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='e')interact();
 });
 document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-
 document.addEventListener('mousemove',e=>{
- if(!playing || document.pointerLockElement!==renderer.domElement)return;
+ if(!playing||document.pointerLockElement!==renderer.domElement)return;
  yaw-=e.movementX*.002;
- pitch-=e.movementY*.002;
- pitch=Math.max(-1.35,Math.min(1.35,pitch));
+ pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.002));
 });
 
-document.getElementById('start').onclick=()=>{
- document.getElementById('screen').style.display='none';
+$('start').onclick=()=>{
+ $('screen').style.display='none';
  playing=true;
  renderer.domElement.requestPointerLock?.();
- say('Welcome! Talk to the customer to begin.');
 };
-
 document.addEventListener('pointerlockchange',()=>{
- if(!document.pointerLockElement && playing){
-  document.getElementById('screen').style.display='flex';
-  document.querySelector('.panel h1').textContent='⏸️ Game Paused';
-  document.querySelector('.panel p').textContent='Click below to continue playing.';
-  document.getElementById('start').textContent='RESUME';
+ if(!document.pointerLockElement&&playing){
   playing=false;
+  $('screen').style.display='flex';
+  $('start').textContent='RESUME';
  }
 });
-
-// Mobile controls
-window.moveMobile=function(dir){
- const step=.5;
- if(dir==='forward')camera.position.z-=step;
- if(dir==='back')camera.position.z+=step;
- if(dir==='left')camera.position.x-=step;
- if(dir==='right')camera.position.x+=step;
- camera.position.x=Math.max(-9,Math.min(9,camera.position.x));
- camera.position.z=Math.max(-7,Math.min(8,camera.position.z));
+window.moveMobile=function(d){
+ const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ if(d==='forward')camera.position.addScaledVector(f,.5);
+ if(d==='back')camera.position.addScaledVector(f,-.5);
+ if(d==='left')camera.position.addScaledVector(r,-.5);
+ if(d==='right')camera.position.addScaledVector(r,.5);
 };
 
-// Main game loop
+const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);
-
+ const t=clock.getElapsedTime();
+ for(const p of people){
+  const moving=playing&&(p.group===waiter.group);
+  p.phase=t;
+  p.legs[0].rotation.x=moving?Math.sin(t*5)*.35:Math.sin(t*1.5+p.phase)*.025;
+  p.legs[1].rotation.x=-p.legs[0].rotation.x;
+  p.arms[0].rotation.x=Math.sin(t*2+p.phase)*.04;
+  p.arms[1].rotation.x=-p.arms[0].rotation.x;
+  p.group.position.y=Math.sin(t*2+p.phase)*.012;
+ }
  if(playing){
-  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-  const direction=new THREE.Vector3();
-
-  if(keys.w||keys.arrowup)direction.add(forward);
-  if(keys.s||keys.arrowdown)direction.sub(forward);
-  if(keys.a||keys.arrowleft)direction.sub(right);
-  if(keys.d||keys.arrowright)direction.add(right);
-
-  if(direction.length()>0){
-   direction.normalize().multiplyScalar(.09);
-   camera.position.add(direction);
-  }
-
-  camera.position.x=Math.max(-9,Math.min(9,camera.position.x));
-  camera.position.z=Math.max(-7.5,Math.min(8,camera.position.z));
+  const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  const r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  const d=new THREE.Vector3();
+  if(keys.w||keys.arrowup)d.add(f);
+  if(keys.s||keys.arrowdown)d.sub(f);
+  if(keys.a||keys.arrowleft)d.sub(r);
+  if(keys.d||keys.arrowright)d.add(r);
+  if(d.length()>0)camera.position.addScaledVector(d.normalize(),.09);
+  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-9,9);
+  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.5,8);
   camera.position.y=1.7;
-
   camera.rotation.order='YXZ';
-  camera.rotation.y=yaw;
-  camera.rotation.x=pitch;
+  camera.rotation.y=yaw;camera.rotation.x=pitch;
 
-  let nearest=Math.min(
+  const near=Math.min(
    Math.hypot(camera.position.x+5,camera.position.z+4),
    Math.hypot(camera.position.x-4,camera.position.z+4),
-   Math.hypot(camera.position.x-2,camera.position.z-1)
+   Math.hypot(camera.position.x-2,camera.position.z-1),
+   Math.hypot(camera.position.x+6,camera.position.z-2)
   );
-  prompt.style.display=nearest<2.5?'block':'none';
+  $('prompt').style.display=near<2.5?'block':'none';
  }
-
  renderer.render(scene,camera);
 }
 animate();
 
-window.addEventListener('resize',()=>{
+addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
